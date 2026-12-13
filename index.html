@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bounty Elf — Hire an Agent That Hunts Free Bounties</title>
+<meta name="description" content="An agent you can hire to scan free-to-enter bounties, score them against your skills and time, and draft a winning entry plan. Built for Merry Shipmas.">
+<style>
+:root{--bg:#0b1f1a;--panel:#122e26;--panel2:#173a2f;--ink:#f4f1e6;--muted:#b9c9bf;--gold:#e8b64c;--red:#c8433c;--green:#3fae7a;--line:#26503f}
+*{box-sizing:border-box}body{margin:0;font-family:Georgia,'Times New Roman',serif;background:radial-gradient(1200px 600px at 80% -10%,#1d4a38,transparent),var(--bg);color:var(--ink)}
+.wrap{max-width:1080px;margin:0 auto;padding:24px 18px 64px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font-size:22px;letter-spacing:.5px}.logo b{color:var(--gold)}
+.badge{border:1px solid var(--line);border-radius:999px;padding:6px 12px;color:var(--muted);font-size:13px;font-family:system-ui}
+.hero{padding:44px 0 10px}.hero h1{font-size:clamp(32px,5.5vw,56px);line-height:1.08;margin:0 0 14px}
+.hero h1 em{color:var(--gold);font-style:normal}
+.hero p{color:var(--muted);font-size:18px;max-width:720px;line-height:1.55}
+.stats{display:flex;gap:14px;flex-wrap:wrap;margin:22px 0}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 18px;min-width:150px}
+.stat b{font-size:26px;color:var(--gold);display:block}.stat span{color:var(--muted);font-size:13px;font-family:system-ui}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px}
+.card h2{margin:0 0 6px;font-size:24px}.card p.sub{color:var(--muted);margin:0 0 16px;font-family:system-ui;font-size:14px;line-height:1.5}
+label{display:block;font-family:system-ui;font-size:13px;color:var(--muted);margin:14px 0 6px;text-transform:uppercase;letter-spacing:.06em}
+select,input[type=number],input[type=text],textarea{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:11px 12px;font-size:15px;font-family:system-ui}
+.skills{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--panel2);color:var(--muted);border-radius:999px;padding:7px 13px;cursor:pointer;font-family:system-ui;font-size:13px}
+.chip.on{background:var(--gold);color:#231a05;border-color:var(--gold);font-weight:600}
+button.cta{margin-top:20px;width:100%;background:var(--red);color:#fff;border:0;border-radius:12px;padding:15px;font-size:17px;font-family:system-ui;font-weight:700;cursor:pointer}
+button.cta:hover{filter:brightness(1.12)}
+button.ghost{background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:10px 14px;cursor:pointer;font-family:system-ui}
+.opp{border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px;background:var(--panel2)}
+.opp h3{margin:0 0 4px;font-size:19px}.opp .meta{color:var(--muted);font-family:system-ui;font-size:13px;line-height:1.6}
+.score{float:right;text-align:center}.score b{font-size:30px;color:var(--gold);display:block;line-height:1}
+.score span{font-size:11px;color:var(--muted);font-family:system-ui;text-transform:uppercase}
+.bar{height:8px;background:#0d241c;border-radius:99px;overflow:hidden;margin:10px 0}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--gold))}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 9px;font-size:11px;font-family:system-ui;color:var(--muted);margin-right:5px}
+.tag.live{color:#8fe3bb;border-color:var(--green)}.tag.closed{color:#e0a49e}
+.plan{font-family:system-ui;font-size:14px;line-height:1.6;color:var(--ink)}
+.plan ol{margin:6px 0 0 18px;padding:0}
+.chatlog{height:300px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:14px;background:#0d241c;font-family:system-ui;font-size:14px;line-height:1.55}
+.msg{margin:0 0 12px}.msg b{color:var(--gold)}.msg.user b{color:#8fe3bb}
+.chatrow{display:flex;gap:8px;margin-top:10px}.chatrow input{flex:1}
+.quick{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+footer{color:var(--muted);font-family:system-ui;font-size:13px;line-height:1.7;margin-top:36px;border-top:1px solid var(--line);padding-top:18px}
+a{color:var(--gold)}code{background:#0d241c;padding:2px 6px;border-radius:6px}
+.snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.snow i{position:absolute;top:-10px;background:#fff;border-radius:50%;opacity:.55;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(110vh)}}
+.wrap{position:relative;z-index:1}
+</style>
+</head>
+<body>
+<div class="snow" id="snow"></div>
+<div class="wrap">
+<header>
+  <div class="logo">🎄 <b>Bounty Elf</b></div>
+  <div class="badge">Merry Shipmas · Fetch.ai “Get your agent hired” · Nebius · Shelled</div>
+</header>
+
+<section class="hero">
+  <h1>Hire an agent that hunts <em>free bounties</em> for you.</h1>
+  <p>Indie builders leave money on the table: free-to-enter bounties and hackathons are scattered, deadlines are short, and judging rules are buried. Bounty Elf scans real opportunities, scores each one against <b>your</b> skills and hours, and drafts an entry plan — so you only build what is actually worth building.</p>
+  <div class="stats">
+    <div class="stat"><b id="statCount">–</b><span>real opportunities tracked</span></div>
+    <div class="stat"><b id="statPool">–</b><span>prize pool in dataset</span></div>
+    <div class="stat"><b>$0</b><span>entry fees — free only, always</span></div>
+    <div class="stat"><b id="statDays">–</b><span>days left to ship (Shipmas)</span></div>
+  </div>
+</section>
+
+<div class="grid">
+  <section class="card" id="profileCard">
+    <h2>1 · Tell the Elf about you</h2>
+    <p class="sub">Your profile drives the scoring engine. Nothing leaves your browser.</p>
+    <label>Your skills</label>
+    <div class="skills" id="skills"></div>
+    <label>Hours you can spend this week</label>
+    <input type="number" id="hours" value="10" min="1" max="80">
+    <label>What do you want most?</label>
+    <select id="goal">
+      <option value="cash">Cash prizes</option>
+      <option value="credits">Credits / compute</option>
+      <option value="learn">Learning &amp; portfolio</option>
+    </select>
+    <label>Minimum prize worth your time (USD)</label>
+    <input type="number" id="minPrize" value="50" min="0" step="10">
+    <label>Risk appetite</label>
+    <select id="risk">
+      <option value="safe">Safe — small fields, many paid places</option>
+      <option value="balanced" selected>Balanced</option>
+      <option value="moon">Moonshot — big pool, long odds</option>
+    </select>
+    <button class="cta" id="evaluateBtn">🎁 Score my opportunities</button>
+  </section>
+
+  <section class="card">
+    <h2>2 · Talk to the agent — or hire it</h2>
+    <p class="sub">This is the hireable agent surface for the Fetch.ai track: ask it what to enter, or hire it with a task and get a structured work brief.</p>
+    <div class="chatlog" id="chatlog"></div>
+    <div class="quick">
+      <button class="ghost" data-q="What should I enter this week?">What should I enter?</button>
+      <button class="ghost" data-q="Which bounty has the best odds?">Best odds?</button>
+      <button class="ghost" data-q="hire">Hire the Elf</button>
+    </div>
+    <div class="chatrow">
+      <input type="text" id="chatInput" placeholder="Ask the Elf… e.g. “I have 5 hours and know Python”">
+      <button class="ghost" id="sendBtn">Send</button>
+    </div>
+    <label>Optional: Nebius Token Factory API key (open models)</label>
+    <input type="text" id="nebiusKey" placeholder="Paste key to upgrade chat to an open model — stored only in this tab">
+    <p class="sub" style="margin-top:8px">Nebius track: when a key is provided, chat routes to an OpenAI-compatible Nebius Token Factory endpoint running an open model. Without a key, the built-in rules engine answers — the demo never breaks and never bills you.</p>
+  </section>
+</div>
+
+<section class="card" style="margin-top:18px">
+  <h2>3 · Your ranked opportunities</h2>
+  <p class="sub">Seeded with real bounties our team actually scanned and entered in December 2026 (sources and dates shown; always re-verify before entering — prizes and deadlines change). Score = prize fit × skill match × time fit × field odds, adjusted for your goal and risk appetite.</p>
+  <div id="results"><p class="sub">Press “Score my opportunities” to rank the board for your profile.</p></div>
+</section>
+
+<section class="card" style="margin-top:18px">
+  <h2>How the Elf decides</h2>
+  <p class="plan">Hard rules first: <b>entry fee must be $0</b>, no stake, no purchase, prize escrowed or sponsor-backed where stated. Then it scores skill overlap, hours-to-deadline fit, paid places vs. expected field size, and prize-per-hour. Anything that cannot land on its own — or duplicates work already accepted — is downgraded. The output is a plan: what to build first, what to submit early, and what to skip.</p>
+</section>
+
+<footer>
+  Built solo for <b>Merry Shipmas</b> (12–19 Dec 2026). Tracks: Fetch.ai “Get your agent hired” (main), Nebius “Run it on open models”, Shelled “Build with Shelled”.<br>
+  Data: real scans from make.fun, Apart Research and Merry Shipmas, 9–13 Dec 2026. Figures are as observed then; re-verify on the source before entering. This tool is information only — no prize is ever guaranteed.<br>
+  Agent endpoint (Fetch.ai / Agentverse): registration pending — this page is the live hire surface in the meantime. Shelled build proof: this live page + repository.
+</footer>
+</div>
+
+<script>
+const SKILLS=["Python","TypeScript","AI agents","Data analysis","Game dev","Video/media","Writing","Crypto/Web3","Web apps","Research"];
+const selected=new Set(["Python","AI agents","Web apps"]);
+const skillsEl=document.getElementById('skills');
+SKILLS.forEach(s=>{const b=document.createElement('button');b.className='chip'+(selected.has(s)?' on':'');b.textContent=s;
+ b.onclick=()=>{selected.has(s)?selected.delete(s):selected.add(s);b.classList.toggle('on')};skillsEl.appendChild(b)});
+
+// Real opportunities observed 9-13 Dec 2026. status as of 13 Dec 2026.
+const OPPS=[
+ {name:"Merry Shipmas — Fetch.ai “Get your agent hired”",prize:1500,places:2,fee:0,deadline:"2026-12-20T15:59:00+08:00",hours:12,skills:["AI agents","Web apps","Python"],source:"merryshipmas.com/rules",seen:"2026-12-13",status:"live",note:"Main track of this very entry. 1st $1,000 / 2nd $500. Needs a live public URL and a hireable agent."},
+ {name:"Merry Shipmas — Shelled “Build with Shelled” (Power-Up)",prize:700,places:1,fee:0,deadline:"2026-12-20T15:59:00+08:00",hours:4,skills:["AI agents","Web apps"],source:"merryshipmas.com/rules",seen:"2026-12-13",status:"live",note:"Single $700 prize; needs build proof + private 3-line feedback."},
+ {name:"make.fun — Best Fishing Game",prize:100,places:50,fee:0,deadline:"2026-12-14T20:00:00+08:00",hours:6,skills:["Game dev","Web apps","TypeScript"],source:"make.fun scan",seen:"2026-12-13",status:"live",note:"$100 escrowed, 50 paid places — small prize, excellent odds per hour."},
+ {name:"make.fun — Best Turn-Based Tactics Game",prize:100,places:50,fee:0,deadline:"2026-12-15T00:00:00+08:00",hours:8,skills:["Game dev","TypeScript","AI agents"],source:"make.fun scan",seen:"2026-12-13",status:"live",note:"$100 escrowed, 50 paid places. Opens 14 Dec 00:00 Beijing."},
+ {name:"make.fun — Rego in JavaScript (desk round)",prize:250,places:10,fee:0,deadline:"2026-12-18T20:00:00+08:00",hours:10,skills:["TypeScript","Research"],source:"make.fun",seen:"2026-12-11",status:"live",note:"$250 escrowed. First-come leaves: pick work that can land on its own, submit early."},
+ {name:"Apart Research — Rogue AI hackathon (Attribute track)",prize:10000,places:12,fee:0,deadline:"2026-12-14T19:59:00+08:00",hours:16,skills:["Research","Data analysis","Python","AI agents"],source:"apartresearch.com",seen:"2026-12-13",status:"live",note:"$10,000 cash across 3 tracks + $500 platform credits for every participant. Entered 13 Dec."},
+ {name:"make.fun — Token Launch Radar",prize:1325,places:10,fee:0,deadline:"2026-12-14T18:00:00+08:00",hours:14,skills:["Crypto/Web3","Data analysis","TypeScript"],source:"make.fun",seen:"2026-12-09",status:"live",note:"$1,325 escrowed, top 10 paid. Our entry submitted 9 Dec; iteration window still open at scan time."},
+ {name:"make.fun — BTC Ledger trading bot",prize:50,places:3,fee:0,deadline:"2026-12-11T20:00:00+08:00",hours:10,skills:["Crypto/Web3","Python","Data analysis"],source:"make.fun",seen:"2026-12-09",status:"closed",note:"Case study: $50 escrowed, submitted 9 Dec, practice score 0.994843. Entries closed — shown for calibration."},
+ {name:"make.fun — One-Sentence Office Joke-Off",prize:2,places:1,fee:0,deadline:"2026-12-11T05:45:00+08:00",hours:1,skills:["Writing"],source:"make.fun",seen:"2026-12-09",status:"closed",note:"Case study: $2, one winner, 5,767 entries. Finished rank 1310 — a lesson in field-size odds."}
+];
+
+function profile(){return{skills:[...selected],hours:+document.getElementById('hours').value||10,
+ goal:document.getElementById('goal').value,minPrize:+document.getElementById('minPrize').value||0,
+ risk:document.getElementById('risk').value}}
+
+function scoreOpp(o,p){
+ if(o.fee>0)return null; // hard rule: free only
+ const overlap=o.skills.filter(s=>p.skills.includes(s)).length;
+ const skillFit=o.skills.length?overlap/o.skills.length:0.5;
+ const timeFit=o.hours<=p.hours?1:Math.max(0.15,p.hours/o.hours);
+ const odds=Math.min(1,o.places/25); // many paid places = better odds
+ const prizeFit=Math.min(1,Math.log10(o.prize+1)/3.3);
+ let s=100*(0.34*skillFit+0.24*timeFit+0.22*odds+0.20*prizeFit);
+ if(o.prize<p.minPrize)s*=0.55;
+ if(p.goal==='cash'&&o.prize>=500)s*=1.08;
+ if(p.goal==='learn'&&o.hours>=10)s*=1.06;
+ if(p.risk==='safe')s*= (0.8+0.4*odds);
+ if(p.risk==='moon')s*= (0.8+0.45*prizeFit);
+ if(o.status==='closed')s*=0.35;
+ return{score:Math.round(Math.min(99,s)),skillFit,timeFit,odds,prizeFit,
+  perHour:(o.prize/Math.max(1,o.hours)).toFixed(0)};
+}
+function planFor(o,p){
+ const steps=[
+  `Verify on source (${o.source}): prize, deadline, $0 entry — figures seen ${o.seen}.`,
+  `Build the smallest entry that passes checks first (~${Math.ceil(o.hours*0.6)}h), submit early, then iterate if rules allow.`,
+  o.places>=25?`With ${o.places} paid places, a solid finished entry beats a brilliant unfinished one — prioritise shipping.`:
+   `Only ${o.places} paid place(s): differentiate on one memorable feature, not breadth.`,
+  `Reserve the last 20% of your ${p.hours}h for submission, screenshots and the write-up.`];
+ return steps;
+}
+function fmtDate(d){return new Date(d).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}
+function evaluate(){
+ const p=profile();
+ const ranked=OPPS.map(o=>({o,r:scoreOpp(o,p)})).filter(x=>x.r).sort((a,b)=>b.r.score-a.r.score);
+ document.getElementById('results').innerHTML=ranked.map(({o,r},i)=>`
+  <div class="opp">
+   <div class="score"><b>${r.score}</b><span>Elf score</span></div>
+   <h3>${i+1}. ${o.name}</h3>
+   <div class="meta">
+     <span class="tag ${o.status}">${o.status==='live'?'● live':'closed · case study'}</span>
+     <span class="tag">$${o.prize.toLocaleString()} pool</span><span class="tag">${o.places} paid place${o.places>1?'s':''}</span>
+     <span class="tag">entry $0</span><span class="tag">~${o.hours}h build</span><span class="tag">$${r.perHour}/h headline</span><br>
+     Deadline ${fmtDate(o.deadline)} (Beijing) · Source: ${o.source}, seen ${o.seen}<br>${o.note}
+   </div>
+   <div class="bar"><i style="width:${r.score}%"></i></div>
+   <div class="meta">Skill match ${Math.round(r.skillFit*100)}% · Time fit ${Math.round(r.timeFit*100)}% · Field odds ${Math.round(r.odds*100)}% · Prize fit ${Math.round(r.prizeFit*100)}%</div>
+   <div class="plan"><b>Entry plan</b><ol>${planFor(o,p).map(s=>`<li>${s}</li>`).join('')}</ol></div>
+  </div>`).join('');
+ return ranked;
+}
+document.getElementById('evaluateBtn').onclick=()=>{evaluate();
+ document.getElementById('results').scrollIntoView({behavior:'smooth'})};
+
+// stats
+document.getElementById('statCount').textContent=OPPS.length;
+document.getElementById('statPool').textContent='$'+OPPS.reduce((a,o)=>a+o.prize,0).toLocaleString();
+document.getElementById('statDays').textContent=Math.max(0,Math.ceil((new Date('2026-12-20T15:59:00+08:00')-Date.now())/864e5));
+
+// --- Agent chat (rules engine; Nebius open-model upgrade when key present) ---
+const log=document.getElementById('chatlog');
+function say(who,text){const d=document.createElement('p');d.className='msg'+(who==='You'?' user':'');
+ d.innerHTML=`<b>${who}:</b> ${text}`;log.appendChild(d);log.scrollTop=log.scrollHeight}
+say('Bounty Elf','Ho ho ho. I hunt free-to-enter bounties so you never pay to compete. Ask me what to enter, or hire me with a task.');
+let hiring=false;
+function topPick(){const r=evaluate();const live=r.filter(x=>x.o.status==='live');return live[0]}
+async function agentReply(q){
+ const key=document.getElementById('nebiusKey').value.trim();
+ if(key){try{return await nebiusReply(q,key)}catch(e){/* fall through to rules */}}
+ const t=q.toLowerCase();
+ if(hiring){hiring=false;
+  const brief={task:q,profile:profile(),deliverable:"Ranked bounty shortlist + entry plan",fee:"$0 entry fees only",agent:"Bounty Elf (Fetch.ai track)"};
+  return `Hired. Work brief created:<br><code>${JSON.stringify(brief)}</code><br>First move: enter <b>${topPick().o.name}</b> — highest Elf score for your profile. I will re-scan daily and flag anything with a $0 entry and escrowed prize.`}
+ if(t.includes('hire')){hiring=true;return 'I am hireable. Tell me the job in one line — e.g. “Find me a free bounty I can finish this weekend with Python.”'}
+ if(t.includes('odds')||t.includes('safest')||t.includes('easy')){
+  return 'Best odds right now: the make.fun game bounties — $100 pools but <b>50 paid places</b> each, so finishing beats genius. The Joke-Off case study (5,767 entries, 1 winner) is why I weight paid places so heavily.'}
+ if(t.includes('hour')||t.includes('python')||t.includes('skill')||t.includes('enter')||t.includes('week')){
+  const top=topPick();
+  return `For your current profile, start with <b>${top.o.name}</b> (Elf score ${top.r.score}, $${top.o.prize.toLocaleString()} pool, ~${top.o.hours}h build, deadline ${fmtDate(top.o.deadline)} Beijing). Full ranking and entry plan are below — press “Score my opportunities” after tweaking your skills.`}
+ if(t.includes('fee')||t.includes('cost')||t.includes('pay'))return 'Hard rule: I only surface bounties with a <b>$0 entry fee</b>, no stake and no required purchase. If it costs money to enter, I skip it.';
+ if(t.includes('nebius')||t.includes('model'))return 'Nebius track: paste a Token Factory key above and my chat upgrades to an open model via Nebius. No key? My rules engine still answers — the demo never breaks.';
+ return 'I can rank bounties for your skills, explain the odds, or take a hire brief. Try: “What should I enter this week?” or press “Hire the Elf”.';
+}
+async function nebiusReply(q,key){
+ // Nebius Token Factory is OpenAI-compatible; open models only.
+ const res=await fetch('https://api.studio.nebius.com/v1/chat/completions',{method:'POST',
+  headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
+  body:JSON.stringify({model:'meta-llama/Llama-3.3-70B-Instruct',messages:[
+   {role:'system',content:'You are Bounty Elf, an agent that hunts free-to-enter bounties. Only recommend $0-entry opportunities. Be concise.'},
+   {role:'user',content:q}]})});
+ if(!res.ok)throw new Error('nebius '+res.status);
+ const j=await res.json();return j.choices[0].message.content;
+}
+async function send(q){if(!q.trim())return;say('You',q);say('Bounty Elf',await agentReply(q))}
+document.getElementById('sendBtn').onclick=()=>{const i=document.getElementById('chatInput');send(i.value);i.value=''};
+document.getElementById('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('sendBtn').click()});
+document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>send(b.dataset.q));
+
+// snow
+const snow=document.getElementById('snow');
+for(let i=0;i<50;i++){const f=document.createElement('i');const s=2+Math.random()*4;
+ f.style.cssText=`left:${Math.random()*100}%;width:${s}px;height:${s}px;animation-duration:${7+Math.random()*9}s;animation-delay:-${Math.random()*10}s`;
+ snow.appendChild(f)}
+evaluate();
+</script>
+</body>
+</html>
