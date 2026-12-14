@@ -30,6 +30,26 @@ entry plan.
    seen, including closed case studies used for odds calibration. No invented
    prizes; the UI tells users to re-verify before entering.
 
+## v2 candidate (from first peer feedback)
+
+First peer tester feedback (received in the Shipmas feedback pool): the flow felt
+smooth, nothing was confusing, and they especially liked seeing the opportunity
+results. Acting on that strength, v2 makes the results board read at a glance:
+
+- **Results summary** above the board: top pick for your profile, live count and
+  live prize pool, best-odds entry, and your current profile.
+- **Filter & sort controls**: live only / all / closed case studies / best odds
+  (25+ paid places) / strong skill match; sort by Elf score, prize, headline
+  $/hour, deadline, or paid places. True Elf rank (#n) stays on every card.
+- **“Why this rank”** on every card in plain English, plus per-factor bars
+  (skill match, time fit, field odds, prize fit) and a verdict badge
+  (Start here / Strong fit / Worth a look / Probably skip).
+- **Instant re-scoring** when skills, hours, goal, minimum prize, risk, filter
+  or sort change — no need to press the button again.
+- Friendly empty state when a filter matches nothing.
+
+Scoring rules, seed data, chat/hire flow and the $0-entry hard rule are unchanged.
+
 ## Track mapping
 
 - **Fetch.ai — Get your agent hired:** the chat panel is the agent's hire surface.

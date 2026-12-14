@@ -46,6 +46,20 @@ button.ghost{background:transparent;border:1px solid var(--line);color:var(--ink
 .quick{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 footer{color:var(--muted);font-family:system-ui;font-size:13px;line-height:1.7;margin-top:36px;border-top:1px solid var(--line);padding-top:18px}
 a{color:var(--gold)}code{background:#0d241c;padding:2px 6px;border-radius:6px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:14px 0 4px}
+.toolbar .field{flex:1;min-width:160px}.toolbar label{margin-top:0}
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:14px 0}
+.summary .box{background:#0d241c;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-family:system-ui}
+.summary .box b{color:var(--gold);display:block;font-size:15px;line-height:1.35}
+.summary .box span{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.verdict{display:inline-block;border-radius:999px;padding:3px 10px;font-family:system-ui;font-size:12px;font-weight:700;margin:6px 0}
+.verdict.top{background:var(--gold);color:#231a05}.verdict.strong{background:#1d5c40;color:#b9f2d4}
+.verdict.maybe{background:#3a3320;color:#f0d48a}.verdict.skip{background:#4a2622;color:#f0b3ab}
+.why{font-family:system-ui;font-size:13.5px;line-height:1.55;background:#0d241c;border-left:3px solid var(--gold);border-radius:0 10px 10px 0;padding:9px 12px;margin:10px 0}
+.factors{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px 14px;font-family:system-ui;font-size:12px;color:var(--muted);margin:8px 0}
+.factors .bar{margin:4px 0 0;height:6px}
+.opp.top1{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.empty{font-family:system-ui;color:var(--muted);border:1px dashed var(--line);border-radius:12px;padding:18px;text-align:center}
 .snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
 .snow i{position:absolute;top:-10px;background:#fff;border-radius:50%;opacity:.55;animation:fall linear infinite}
 @keyframes fall{to{transform:translateY(110vh)}}
@@ -117,7 +131,27 @@ a{color:var(--gold)}code{background:#0d241c;padding:2px 6px;border-radius:6px}
 
 <section class="card" style="margin-top:18px">
   <h2>3 · Your ranked opportunities</h2>
-  <p class="sub">Seeded with real bounties our team actually scanned and entered in December 2026 (sources and dates shown; always re-verify before entering — prizes and deadlines change). Score = prize fit × skill match × time fit × field odds, adjusted for your goal and risk appetite.</p>
+  <p class="sub">Seeded with real bounties our team actually scanned and entered in December 2026 (sources and dates shown; always re-verify before entering — prizes and deadlines change). Score = prize fit × skill match × time fit × field odds, adjusted for your goal and risk appetite. <b>New in v2:</b> a results summary up top, filter &amp; sort controls, a plain-English “why this rank” on every card, and per-factor bars — so the board reads at a glance.</p>
+  <div class="summary" id="resultSummary" aria-live="polite"></div>
+  <div class="toolbar">
+    <div class="field"><label for="filterSel">Show</label>
+      <select id="filterSel">
+        <option value="all">All opportunities</option>
+        <option value="live" selected>Live only</option>
+        <option value="closed">Closed case studies</option>
+        <option value="odds">Best odds (25+ paid places)</option>
+        <option value="match">Strong skill match (50%+)</option>
+      </select></div>
+    <div class="field"><label for="sortSel">Sort by</label>
+      <select id="sortSel">
+        <option value="score" selected>Elf score (recommended)</option>
+        <option value="prize">Prize pool, high → low</option>
+        <option value="perHour">Headline $/hour, high → low</option>
+        <option value="deadline">Deadline, soonest first</option>
+        <option value="odds">Paid places, most first</option>
+      </select></div>
+  </div>
+  <p class="sub" id="resultCount" style="margin-top:10px"></p>
   <div id="results"><p class="sub">Press “Score my opportunities” to rank the board for your profile.</p></div>
 </section>
 
@@ -184,13 +218,60 @@ function planFor(o,p){
  return steps;
 }
 function fmtDate(d){return new Date(d).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}
+function verdictFor(o,r,i){
+ if(o.status==='closed')return['skip','Case study — closed'];
+ if(i===0)return['top','★ Start here'];
+ if(r.score>=70)return['strong','Strong fit'];
+ if(r.score>=50)return['maybe','Worth a look'];
+ return['skip','Probably skip'];
+}
+function whyRanked(o,r,p){
+ const f=[['skill match',r.skillFit],['time fit',r.timeFit],['field odds ('+o.places+' paid place'+(o.places>1?'s':'')+')',r.odds],['prize fit',r.prizeFit]]
+  .sort((a,b)=>b[1]-a[1]);
+ const weak=f[f.length-1];
+ let txt=`<b>Why this rank:</b> strongest on ${f[0][0]} (${Math.round(f[0][1]*100)}%) and ${f[1][0]} (${Math.round(f[1][1]*100)}%)`;
+ txt+=weak[1]<0.5?`; held back by ${weak[0]} (${Math.round(weak[1]*100)}%).`:`; no weak factor for your profile.`;
+ if(o.prize<p.minPrize)txt+=` Prize is below your $${p.minPrize} minimum, so the score is cut.`;
+ if(o.status==='closed')txt+=` Closed entries are down-weighted and kept only to calibrate odds.`;
+ return txt;
+}
+function factorBars(r){
+ const rows=[['Skill match',r.skillFit],['Time fit',r.timeFit],['Field odds',r.odds],['Prize fit',r.prizeFit]];
+ return `<div class="factors">${rows.map(([k,v])=>`<div>${k} ${Math.round(v*100)}%<div class="bar"><i style="width:${Math.round(v*100)}%"></i></div></div>`).join('')}</div>`;
+}
 function evaluate(){
  const p=profile();
- const ranked=OPPS.map(o=>({o,r:scoreOpp(o,p)})).filter(x=>x.r).sort((a,b)=>b.r.score-a.r.score);
- document.getElementById('results').innerHTML=ranked.map(({o,r},i)=>`
-  <div class="opp">
+ const scored=OPPS.map(o=>({o,r:scoreOpp(o,p)})).filter(x=>x.r);
+ const byScore=[...scored].sort((a,b)=>b.r.score-a.r.score);
+ const live=scored.filter(x=>x.o.status==='live');
+ const topLive=[...live].sort((a,b)=>b.r.score-a.r.score)[0];
+ const bestOdds=[...live].sort((a,b)=>b.o.places-a.o.places||b.r.score-a.r.score)[0];
+ const livePool=live.reduce((a,x)=>a+x.o.prize,0);
+ document.getElementById('resultSummary').innerHTML=
+  `<div class="box"><span>Top pick for you</span><b>${topLive?topLive.o.name:'—'}</b>${topLive?'Elf score '+topLive.r.score:''}</div>
+   <div class="box"><span>Live opportunities</span><b>${live.length} of ${scored.length}</b>$${livePool.toLocaleString()} live prize pool</div>
+   <div class="box"><span>Best odds</span><b>${bestOdds?bestOdds.o.name:'—'}</b>${bestOdds?bestOdds.o.places+' paid places':''}</div>
+   <div class="box"><span>Your profile</span><b>${p.skills.length?p.skills.join(', '):'No skills picked'}</b>${p.hours}h this week · min $${p.minPrize}</div>`;
+ const filter=document.getElementById('filterSel').value;
+ const sort=document.getElementById('sortSel').value;
+ let ranked=scored.filter(({o,r})=>
+   filter==='all'?true:filter==='live'?o.status==='live':filter==='closed'?o.status==='closed':
+   filter==='odds'?o.places>=25:r.skillFit>=0.5);
+ const sorters={score:(a,b)=>b.r.score-a.r.score,prize:(a,b)=>b.o.prize-a.o.prize,
+  perHour:(a,b)=>b.r.perHour-a.r.perHour,deadline:(a,b)=>new Date(a.o.deadline)-new Date(b.o.deadline),
+  odds:(a,b)=>b.o.places-a.o.places||b.r.score-a.r.score};
+ ranked.sort(sorters[sort]||sorters.score);
+ const sortLabel=document.getElementById('sortSel').selectedOptions[0].textContent;
+ document.getElementById('resultCount').textContent=
+  `Showing ${ranked.length} of ${scored.length} opportunities · sorted by ${sortLabel}. Change your profile above and the board re-scores instantly.`;
+ document.getElementById('results').innerHTML=ranked.length?ranked.map(({o,r},i)=>{
+  const rank=byScore.findIndex(x=>x.o===o)+1;
+  const [cls,label]=verdictFor(o,r,sort==='score'&&filter!=='closed'?i:-1);
+  return `
+  <div class="opp${rank===1&&o.status==='live'?' top1':''}">
    <div class="score"><b>${r.score}</b><span>Elf score</span></div>
-   <h3>${i+1}. ${o.name}</h3>
+   <h3>#${rank} · ${o.name}</h3>
+   <span class="verdict ${cls}">${label}</span>
    <div class="meta">
      <span class="tag ${o.status}">${o.status==='live'?'● live':'closed · case study'}</span>
      <span class="tag">$${o.prize.toLocaleString()} pool</span><span class="tag">${o.places} paid place${o.places>1?'s':''}</span>
@@ -198,13 +279,20 @@ function evaluate(){
      Deadline ${fmtDate(o.deadline)} (Beijing) · Source: ${o.source}, seen ${o.seen}<br>${o.note}
    </div>
    <div class="bar"><i style="width:${r.score}%"></i></div>
-   <div class="meta">Skill match ${Math.round(r.skillFit*100)}% · Time fit ${Math.round(r.timeFit*100)}% · Field odds ${Math.round(r.odds*100)}% · Prize fit ${Math.round(r.prizeFit*100)}%</div>
+   ${factorBars(r)}
+   <div class="why">${whyRanked(o,r,p)}</div>
    <div class="plan"><b>Entry plan</b><ol>${planFor(o,p).map(s=>`<li>${s}</li>`).join('')}</ol></div>
-  </div>`).join('');
- return ranked;
+  </div>`}).join('')
+  :`<div class="empty">No opportunities match this filter for your current profile.<br>Try “All opportunities”, or add skills / hours above — the board re-scores instantly.</div>`;
+ return byScore;
 }
 document.getElementById('evaluateBtn').onclick=()=>{evaluate();
  document.getElementById('results').scrollIntoView({behavior:'smooth'})};
+// v2: board re-scores instantly when profile or view controls change
+['filterSel','sortSel','hours','goal','minPrize','risk'].forEach(id=>{
+ document.getElementById(id).addEventListener('change',evaluate);
+ document.getElementById(id).addEventListener('input',evaluate);});
+skillsEl.addEventListener('click',()=>setTimeout(evaluate,0));
 
 // stats
 document.getElementById('statCount').textContent=OPPS.length;
