@@ -30,7 +30,7 @@ entry plan.
    seen, including closed case studies used for odds calibration. No invented
    prizes; the UI tells users to re-verify before entering.
 
-## v2 candidate (from first peer feedback)
+## v2 (from peer feedback 2/2)
 
 First peer tester feedback (received in the Shipmas feedback pool): the flow felt
 smooth, nothing was confusing, and they especially liked seeing the opportunity
@@ -48,7 +48,19 @@ results. Acting on that strength, v2 makes the results board read at a glance:
   or sort change — no need to press the button again.
 - Friendly empty state when a filter matches nothing.
 
-Scoring rules, seed data, chat/hire flow and the $0-entry hard rule are unchanged.
+Second peer feedback found a real bug: with Writing + Video/media skills, an
+already-expired fishing game with 0% skill match still ranked #1 and was labelled
+live. v2 fixes that:
+
+- **Expired deadlines are hard-filtered** out of "live", the top pick, best-odds
+  and the agent's recommendations, and flagged "⚠ deadline passed".
+- **0% skill matches are demoted** below every matching live entry, flagged
+  "⚠ no skill match", and never presented as the top pick; if nothing live
+  matches your skills, the board says so instead of recommending a mismatch.
+- The agent's "best odds" answer is now computed from live, matching entries
+  only, instead of naming fixed examples that may have closed.
+
+Seed data, chat/hire flow and the $0-entry hard rule are otherwise unchanged.
 
 ## Track mapping
 
